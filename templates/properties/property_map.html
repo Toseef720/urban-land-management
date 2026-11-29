@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Property Map - Urban Land Management{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{% static 'css/properties.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="property-page">
+    <section class="property-map-container">
+        <header class="property-map-header">
+            <div>
+                <h1>Property Map</h1>
+                <p>Land parcel boundaries from GeoJSON datasets.</p>
+            </div>
+            <a href="{% url 'dataset_home' %}">Upload a land dataset</a>
+        </header>
+
+        {% if is_sample %}
+        <p class="property-map-notice">
+            Showing the bundled sample map preview. Upload a Land Department
+            GeoJSON dataset to view its parcel boundaries here.
+        </p>
+        {% endif %}
+
+        {% if features %}
+        <div class="property-map-canvas" role="img"
+            aria-label="Map showing {{ features|length }} land parcels">
+            <svg viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true">
+                {% for feature in features %}
+                <a href="#parcel-{{ forloop.counter }}">
+                    <g class="property-map-parcel">
+                        <path d="{{ feature.path }}" fill-rule="evenodd">
+                            <title>{{ feature.parcel_id }} - {{ feature.owner_name }}</title>
+                        </path>
+                    </g>
+                </a>
+                {% endfor %}
+            </svg>
+        </div>
+
+        <p class="property-map-help">Select a parcel on the map to jump to its details.</p>
+
+        <div class="property-map-table-wrap">
+            <table class="property-map-table">
+                <thead>
+                    <tr>
+                        <th>Parcel ID</th>
+                        <th>Owner</th>
+                        <th>Area (m²)</th>
+                        <th>Zone</th>
+                        <th>Source</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for feature in features %}
+                    <tr id="parcel-{{ forloop.counter }}">
+                        <td>{{ feature.parcel_id }}</td>
+                        <td>{{ feature.owner_name }}</td>
+                        <td>{{ feature.area_sqm|default:"—" }}</td>
+                        <td>{{ feature.zone }}</td>
+                        <td>{{ feature.source }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p>No parcel boundaries are available. Upload a valid GeoJSON file to see them here.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

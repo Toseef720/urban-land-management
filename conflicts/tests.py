@@ -243,6 +243,11 @@ class ConflictDashboardTests(TestCase):
         self.assertContains(response, 'Land Department')
         self.assertContains(response, 'Property Tax Department')
         self.assertContains(response, 'View details')
+        self.assertContains(
+            response,
+            f'href="{reverse("conflict_detail", args=[conflict.id])}"',
+            html=False,
+        )
         self.assertContains(response, 'Conflicts by field')
 
     def test_detail_compares_department_values_side_by_side(self):
@@ -276,6 +281,11 @@ class ConflictDashboardTests(TestCase):
         self.assertContains(response, 'Owner A')
         self.assertContains(response, 'Owner B')
         self.assertContains(response, 'Not available')
+        self.assertContains(
+            response,
+            f'href="{reverse("resolve_conflict", args=[conflict.id])}"',
+            html=False,
+        )
 
     def test_resolution_saves_selected_value_without_changing_source_data(self):
         self.log_in()
@@ -295,6 +305,19 @@ class ConflictDashboardTests(TestCase):
             conflict=conflict,
             standardization_result=tax_result,
             value_snapshot='Owner B',
+        )
+
+        form_response = self.client.get(
+            reverse('resolve_conflict', kwargs={'conflict_id': conflict.id}),
+        )
+        self.assertEqual(form_response.status_code, 200)
+        self.assertContains(form_response, 'name="source_value"')
+        self.assertContains(form_response, 'name="corrected_value"')
+        self.assertContains(form_response, 'name="resolution_note"')
+        self.assertContains(
+            form_response,
+            f'href="{reverse("conflict_detail", args=[conflict.id])}"',
+            html=False,
         )
 
         response = self.client.post(

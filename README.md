@@ -219,6 +219,7 @@ The project is currently under development.
 - Original and normalized imported record preservation.
 - Upload and processing validation tests.
 - Git and GitHub repository setup.
+- Property Map page with accepted land GeoJSON boundaries and a bundled sample preview.
 
 ### Planned
 
@@ -228,7 +229,6 @@ The project is currently under development.
 - Record Harmonization and Matching.
 - Conflict Detection and Management.
 - Property Photo Upload.
-- Interactive GIS Property Map.
 - Dashboard statistics connected to actual database records.
 
 ## Database

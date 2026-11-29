@@ -1,5 +1,8 @@
+from tempfile import TemporaryDirectory
+
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase
+from django.test import TestCase, override_settings
+from django.urls import reverse
 
 from .forms import DatasetUploadForm
 from .models import DatasetImport
@@ -175,3 +178,57 @@ class DatasetProcessingTests(TestCase):
 
         self.assertFalse(form.is_valid())
         self.assertIn('source_file', form.errors)
+
+
+class DatasetUploadViewTests(TestCase):
+    def setUp(self):
+        session = self.client.session
+        session['demo_logged_in'] = True
+        session.save()
+
+        self.media_directory = TemporaryDirectory()
+        self.addCleanup(self.media_directory.cleanup)
+        self.media_settings = override_settings(
+            MEDIA_ROOT=self.media_directory.name,
+        )
+        self.media_settings.enable()
+        self.addCleanup(self.media_settings.disable)
+
+    def test_geojson_upload_creates_records_and_reachable_details(self):
+        uploaded_file = SimpleUploadedFile(
+            'land-upload.geojson',
+            (
+                b'{"type":"FeatureCollection","features":[{"type":"Feature",'
+                b'"properties":{"parcel_id":"P-UPLOAD","owner_name":"Owner"},'
+                b'"geometry":{"type":"Polygon","coordinates":'
+                b'[[[0,0],[1,0],[1,1],[0,0]]]}}]}'
+            ),
+            content_type='application/geo+json',
+        )
+
+        response = self.client.post(
+            reverse('dataset_home'),
+            {
+                'source_department': DatasetImport.DEPARTMENT_LAND,
+                'source_file': uploaded_file,
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Dataset uploaded successfully.')
+        dataset_import = DatasetImport.objects.get(
+            original_filename='land-upload.geojson',
+        )
+        self.assertEqual(dataset_import.accepted_records, 1)
+        self.assertTrue(dataset_import.records.get().accepted)
+        self.assertContains(
+            response,
+            f'href="{reverse("dataset_detail", args=[dataset_import.id])}"',
+            html=False,
+        )
+
+        detail_response = self.client.get(
+            reverse('dataset_detail', args=[dataset_import.id]),
+        )
+        self.assertEqual(detail_response.status_code, 200)
+        self.assertContains(detail_response, 'P-UPLOAD')
