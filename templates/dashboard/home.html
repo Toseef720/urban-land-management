@@ -30,13 +30,13 @@ Dashboard - Urban Land Management
             </div>
 
             <nav>
-                <a href="#" class="active">Dashboard</a>
+                <a href="{% url 'dashboard' %}" class="active">Dashboard</a>
                 <a href="{% url 'property_list' %}">Manage Properties</a>
                 <a href="{% url 'dataset_home' %}">Upload Datasets</a>
                 <a href="{% url 'standardization_home' %}">Standardization</a>
                 <a href="{% url 'harmonization_home' %}">Harmonization</a>
-                <a href="#">Conflicts</a>
-                <a href="#">Property Map</a>
+                <a href="{% url 'conflict_dashboard' %}">Conflicts</a>
+                <a href="{% url 'property_map' %}">Property Map</a>
             </nav>
 
             <a href="{% url 'logout' %}" class="logout-link">

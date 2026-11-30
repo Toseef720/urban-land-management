@@ -42,9 +42,11 @@
             <tbody>
                 {% for record in records %}
                 <tr>
-                    <a href="{% url 'unmatched_record_detail' record.id %}">
-                        {{ record.id }}
-                    </a>
+                    <td>
+                        <a href="{% url 'unmatched_record_detail' record.id %}">
+                            {{ record.id }}
+                        </a>
+                    </td>
 
                     <td>
                         {{ record.standardization_result.source_record.dataset_import.original_filename }}
